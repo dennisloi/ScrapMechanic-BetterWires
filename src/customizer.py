@@ -871,6 +871,7 @@ class Preview:
 # ---------------------------------------------------------------- window
 
 BG, PANEL, TEXT, MUTED, ACCENT = "#1f2126", "#292c33", "#eceef2", "#a4a9b4", "#f5a623"
+GOOD, BAD = "#23834a", "#b3352f"
 
 
 @lru_cache(maxsize=None)
@@ -1023,6 +1024,7 @@ class App(tk.Tk):
         self.original = tk.BooleanVar(self, False)
         self.game = tk.StringVar(self)
         self.status = tk.StringVar(self, "Close the game before installing.")
+        self.installed = None  # the settings installed since the window opened
         self.preset = tk.StringVar(self)
         self.own_presets = {str(name): valid_settings(data) for name, data in read_json(presets_file()).items()
                             if name not in PRESETS}
@@ -1059,6 +1061,8 @@ class App(tk.Tk):
         style.configure("Step.TButton", padding=(2, 1), anchor="center")
         style.configure("Accent.TButton", background=ACCENT, foreground="#1b1b1b", font=("TkDefaultFont", 10, "bold"))
         style.map("Accent.TButton", background=[("active", "#ffbd4a")])
+        style.configure("Done.TButton", background=GOOD, foreground="#ffffff", font=("TkDefaultFont", 10, "bold"))
+        style.map("Done.TButton", background=[("active", "#2c9d5a")])
         style.configure("Horizontal.TScale", background=ACCENT, gripcount=0, sliderlength=16, bordercolor="#3a3e48")
         style.map("Horizontal.TScale", background=[("active", "#ffbd4a")])
         style.configure("TEntry", fieldbackground="#3a3e48", insertcolor=TEXT)
@@ -1245,14 +1249,31 @@ class App(tk.Tk):
         ttk.Label(foot, text="Game folder", style="Main.TLabel").grid(row=0, column=0, padx=(0, 10))
         ttk.Entry(foot, textvariable=self.game).grid(row=0, column=1, sticky="ew")
         ttk.Button(foot, text="Browse...", command=self.browse).grid(row=0, column=2, padx=(10, 0))
-        ttk.Label(foot, textvariable=self.status, style="Muted.TLabel").grid(
-            row=1, column=0, columnspan=2, sticky="w", pady=(12, 0))
+        self.banner = tk.Label(foot, textvariable=self.status, anchor="w", padx=0, pady=6, bg=BG, fg=MUTED)
+        self.banner.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(12, 0))
         actions = ttk.Frame(foot, style="Main.TFrame")
         actions.grid(row=1, column=2, sticky="e", pady=(12, 0))
         ttk.Button(actions, text="Restore originals", command=self.restore).pack(side="left", padx=10)
-        ttk.Button(actions, text="Install", style="Accent.TButton", command=self.install).pack(side="left")
+        self.install_button = ttk.Button(actions, text="Install", width=12, style="Accent.TButton", command=self.install)
+        self.install_button.pack(side="left")
 
     # -- actions
+
+    def tell(self, text, colour=None):
+        """Show a message; important ones get a coloured background."""
+        self.status.set(text)
+        self.banner.configure(bg=BG, fg=MUTED, padx=0, font="TkDefaultFont")
+        if colour:
+            # A short pause makes it blink, so that a second install is noticed too.
+            self.banner.after(120, lambda: self.status.get() == text and self.banner.configure(
+                bg=colour, fg="#ffffff", padx=12, font=("TkDefaultFont", 11, "bold")))
+
+    def show_installed(self, settings):
+        self.installed = settings
+        if settings:
+            self.install_button.configure(text="\u2713 Installed", style="Done.TButton")
+        else:
+            self.install_button.configure(text="Install", style="Accent.TButton")
 
     def settings(self):
         return {k: var.get() for k, var in self.values.items()}
@@ -1298,14 +1319,14 @@ class App(tk.Tk):
         if self.write_presets({**self.own_presets, name: self.settings()}):
             self.preset.set(name)
             self.show_preset()
-            self.status.set(f'Preset "{name}" saved.')
+            self.tell(f'Preset "{name}" saved.')
 
     def delete_preset(self):
         name = self.preset.get()
         if name in self.own_presets and messagebox.askyesno("Better Wires", f'Delete your preset "{name}"?', parent=self):
             if self.write_presets({n: v for n, v in self.own_presets.items() if n != name}):
                 self.show_preset()
-                self.status.set(f'Preset "{name}" deleted.')
+                self.tell(f'Preset "{name}" deleted.')
 
     def use_game(self, folder):
         self.game.set(str(folder))
@@ -1314,7 +1335,7 @@ class App(tk.Tk):
             if saved:
                 self.apply(saved)
         except (OSError, ValueError) as error:
-            self.status.set(str(error).replace("\n", " "))
+            self.tell(str(error).replace("\n", " "), BAD)
 
     def browse(self):
         folder = filedialog.askdirectory(parent=self, title="Choose the Scrap Mechanic folder")
@@ -1341,6 +1362,9 @@ class App(tk.Tk):
     def refresh(self):
         self.pending = None
         self.show_preset()
+        if self.installed and self.installed != self.settings():
+            self.show_installed(None)
+            self.tell("These changes are not in the game yet. Press Install to add them.")
         image = Preview(self.settings(), self.view.get(), self.original.get(), self.highlight).render()
         width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
         self.factor = 1
@@ -1352,20 +1376,26 @@ class App(tk.Tk):
         self.canvas.delete("all")
         self.canvas.create_image(max(width, 50) // 2, max(height, 50) // 2, image=self.photo)
 
-    def run(self, action, message):
+    def run(self, action):
         try:
-            count = action(Installer(self.game.get()))
+            action(Installer(self.game.get()))
         except (OSError, ValueError) as error:
-            self.status.set("Nothing more was changed because of an error.")
+            self.show_installed(None)
+            self.tell("Not finished, because of an error.", BAD)
             messagebox.showerror("Better Wires", str(error), parent=self)
-        else:
-            self.status.set(message.format(count))
+            return False
+        return True
 
     def install(self):
-        self.run(lambda i: i.install(self.settings()), "Installed {} files. Your originals are saved.")
+        settings = self.settings()
+        if self.run(lambda i: i.install(settings)):
+            self.show_installed(settings)
+            self.tell("\u2713  Installed! Start the game to see it. Your original files are saved.", GOOD)
 
     def restore(self):
-        self.run(lambda i: i.restore(), "Restored {} original files.")
+        if self.run(lambda i: i.restore()):
+            self.show_installed(None)
+            self.tell("\u2713  Restored! The game has its original files again.", GOOD)
 
 
 def self_test():
