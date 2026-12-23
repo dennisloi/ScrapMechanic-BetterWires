@@ -1,1 +1,5 @@
 /Release/
+__pycache__/
+# The game files saved by the test pack
+/testpack/saved/
+/testpack/saved.json

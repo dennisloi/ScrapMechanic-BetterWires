@@ -79,6 +79,8 @@ Edit the files in `src/`, then run `python3 build.py`. It creates `Release/`, th
 
 To publish a release, push a tag that starts with `v`, such as `v1.1.0`. GitHub then builds and tests the programs and adds them to the Releases page. "Run workflow" on the Actions page does the same without publishing.
 
+`testpack/` has test textures with labels, borders and grids, to see exactly how the game places, colours and stretches each one. With the game closed, run `python3 testpack/testpack.py install`, and `restore` when you are done. Restore before using the customizer or the installers, or they will save the test textures as your originals.
+
 The two small bars in the top-left corner of the bearing textures are used by the bearing mesh to draw its outline. Don't remove them.
 
 The last version for game version 0.5 is in the `0.5-final` git tag.
