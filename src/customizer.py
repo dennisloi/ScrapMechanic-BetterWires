@@ -13,7 +13,9 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
 import tkinter as tk
+import traceback
 from functools import lru_cache
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -1366,5 +1368,39 @@ class App(tk.Tk):
         self.run(lambda i: i.restore(), "Restored {} original files.")
 
 
+def self_test():
+    """Used by the GitHub build: try every preset, a pretend game folder and the window."""
+    with tempfile.TemporaryDirectory() as folder:
+        game = Path(folder)
+        shutil.copytree(HERE / "Backup/Data", game / "Data")
+
+        def files():
+            return {p.relative_to(game).as_posix(): p.read_bytes() for p in (game / "Data").rglob("*") if p.is_file()}
+        before = files()
+        for settings in (*PRESETS.values(), *({**DEFAULTS, "number_font": font} for font in NUMBER_FONTS)):
+            Installer(game).install(settings)
+            after = files()
+            if any(after[rel] != data for rel, data in build(settings).items() if data is not None):
+                raise RuntimeError("The installed files are wrong")
+        Installer(game).restore()
+        if files() != before:
+            raise RuntimeError("The original files were not restored")
+    app = App()
+    for view in VIEWS:
+        app.view.set(view)
+        app.update()
+        app.refresh()
+    ColourPicker(app, app.values["number_colour"], "Test").destroy()
+    app.destroy()
+
+
 if __name__ == "__main__":
-    App().mainloop()
+    if "--self-test" in sys.argv:
+        try:
+            self_test()
+        except Exception:
+            # The Windows program has no console, so leave the reason in a file.
+            Path("self-test-error.txt").write_text(traceback.format_exc(), encoding="utf-8")
+            sys.exit(1)
+    else:
+        App().mainloop()

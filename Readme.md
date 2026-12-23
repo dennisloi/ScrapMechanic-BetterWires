@@ -41,8 +41,12 @@ NotConnectedBearing is experimental: it replaces a generic texture that other th
 
 `customizer.py` is a window with a live preview on a real game screenshot. It has sliders for the size of bearings, dots and icons, and for the thickness of the black bars, more wire arrows, and presets. The numbers can have another size, font and colour. You can save your own presets too.
 
-- Install Python from python.org, then run: `python -m pip install pillow`
-- Open `customizer.py`, move the sliders and press Install
+- Download it for Windows or Linux from the [Releases page](https://github.com/dennisloi/ScrapMechanic-BetterWires/releases/latest) and open it. It contains the whole mod, so nothing else is needed
+- Close the game, move the sliders and press Install
+
+Windows may warn about an unknown publisher, because the program is not signed: choose "More info", then "Run anyway".
+
+To run `customizer.py` yourself instead, install Python from python.org, then run: `python -m pip install pillow`
 
 The installer can also remove what the customizer installed.
 
@@ -72,6 +76,8 @@ Edit the files in `src/`, then run `python3 build.py`. It creates `Release/`, th
 - `src/customizer.py`: the customizer. `src/scene_*.jpg` are its preview pictures, `src/Fonts` its number fonts and their licences
 - `src/steam-description.txt`: the Workshop description
 - `src/mod-hashes.txt`: updated by the build, commit it when it changes
+
+To publish a release, push a tag that starts with `v`, such as `v1.1.0`. GitHub then builds and tests the programs and adds them to the Releases page. "Run workflow" on the Actions page does the same without publishing.
 
 The two small bars in the top-left corner of the bearing textures are used by the bearing mesh to draw its outline. Don't remove them.
 
