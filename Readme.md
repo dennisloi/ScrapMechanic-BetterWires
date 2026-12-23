@@ -1,46 +1,78 @@
-![Alt text](preview.jpg?raw=true)
+# Better Wires
 
-This mod makes the wires and bearings easier to see. It adds a dark contour on wires, bearings and connections to make them more visible. 
+![Better Wires preview](src/preview.jpg)
 
-Steam workshop link:
-https://steamcommunity.com/sharedfiles/filedetails/?id=2623326387
+[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=2623326387)
 
-Work with the right folder depending on your game version (0.5 or 0.6 test)
-For the test version remember to go to: "...\Steam\SteamApps\common\Scrap Mechanic\Cache" and delete Texture and Mesh folders before starting the game, otherwise you will see no changes 
+This mod makes the wires and bearings easier to see. It adds a dark contour on wires, bearings and connection points to make them more visible.
 
-**HOW TO INSTALL:**
+This mod replaces game files, so subscribing is not enough: follow the steps below.
 
-- Go to:
-	"...\Steam\SteamApps\workshop\content\387990\2623326387\Game-Version"
-- copy the Data folder into:
-	"...\Steam\SteamApps\common\Scrap Mechanic"
-	and replace the existing files.
+## How to install
 
+Close the game, then go to:
+`...\Steam\steamapps\workshop\content\387990\2623326387`
 
-**HOW TO MOD UNCONNECTED BEARINGS**
+- Windows: double-click install.bat
+- Linux: run install.sh in a terminal
+- Choose 1 to install Better Wires
 
-This feature is experimental, the unconnected bearing uses a "generic" texture that could be used by other things. I could not find any broken texture with this mod applied, if you do please let me know!
-- Go to:
-	"...\Steam\SteamApps\workshop\content\387990\2623326387\Game-Version\NotConnectedBearing"
-- copy the Data folder into:
-	"...\Steam\SteamApps\common\Scrap Mechanic"
-	and replace the existing files.
+The installer finds the game, saves your original files and clears the old textures from the game's cache.
 
+## Options
 
-**HOW TO CHANGE TO ALTERNATIVE BEARINGS, WIRES AND DOTS**
-- After the normal installation go to:
-	"...\Steam\SteamApps\workshop\content\387990\2623326387\Game-Version\Alternative"
-- choose what you want replace, then copy choosed folder's content to:
-	"...\Steam\SteamApps\common\Scrap Mechanic"
-	and replace the existing files.
+After the normal installation, run the installer again to add any of these:
 
+- Alternative Wires: a different wire style
+- Colourblind: orange and blue arrows on controlled bearings, instead of red and teal
+- NotConnectedBearing: a contour on bearings that are not connected
+- Small Bearing: smaller bearing markers
+- Smaller Dot: smaller connection points
 
-**HOW TO UNINSTALL:**
+![Smaller Dot and Alternative Wires](images/options.jpg)
 
-The easier way is to use the steam tool to "Verify integrity of game files"
+![Bearings: original, modded and small](images/bearings.jpg)
 
-- If you want to restore the original files manually go to :
-	"...\Steam\SteamApps\workshop\content\387990\2623326387\Game-Version\Backup"
-- copy the Data folder into:
-	"...\Steam\SteamApps\common\Scrap Mechanic"
-	and replace the exsisting files.
+NotConnectedBearing is experimental: it replaces a generic texture that other things could use. We could not find anything broken by it, if you do please let us know!
+
+## Custom sizes
+
+![The customizer](images/customizer.jpg)
+
+`customizer.py` is a window with a live preview on a real game screenshot. It has sliders for the size of bearings, dots and icons, and for the thickness of the black bars, more wire arrows, and presets. The numbers can have another size, font and colour. You can save your own presets too.
+
+- Install Python from python.org, then run: `python -m pip install pillow`
+- Open `customizer.py`, move the sliders and press Install
+
+The installer can also remove what the customizer installed.
+
+## How to uninstall
+
+Run the installer and choose r to restore your original files.
+You can also use "Verify integrity of game files" in Steam.
+
+## After a game update
+
+Updates can put the original files back. Run the installer again to reinstall the mod.
+
+## Manual installation
+
+- Copy the Data folder into `...\Steam\steamapps\common\Scrap Mechanic` and replace the existing files
+- In `...\Steam\steamapps\common\Scrap Mechanic\Cache` delete the Textures and Mesh folders, otherwise you will see no changes
+- For an option, do the same with the Data folder inside "Alternative"
+- To uninstall, do the same with the Data folder inside "Backup"
+
+## For developers
+
+Edit the files in `src/`, then run `python3 build.py`. It creates `Release/`, the folder to upload to the Workshop. `Release/` is not stored in git.
+
+- `src/Data`: the main mod
+- `src/Alternative`: the options
+- `src/Backup`: the original game files
+- `src/customizer.py`: the customizer. `src/scene_*.jpg` are its preview pictures, `src/Fonts` its number fonts and their licences
+- `src/steam-description.txt`: the Workshop description
+- `src/mod-hashes.txt`: updated by the build, commit it when it changes
+
+The two small bars in the top-left corner of the bearing textures are used by the bearing mesh to draw its outline. Don't remove them.
+
+The last version for game version 0.5 is in the `0.5-final` git tag.

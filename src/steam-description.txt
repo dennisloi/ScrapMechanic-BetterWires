@@ -1,0 +1,63 @@
+This mod makes the wires and bearings easier to see. It adds a dark contour on wires, bearings and connection points to make them more visible.
+
+This mod replaces game files, so subscribing is not enough: follow the steps below.
+
+
+[h1] HOW TO INSTALL [/h1]
+Close the game, then go to:
+"...\Steam\steamapps\workshop\content\387990\2623326387"
+[list]
+[*]Windows: double-click install.bat
+[*]Linux: run install.sh in a terminal
+[*]Choose 1 to install Better Wires
+[/list]
+The installer finds the game, saves your original files and clears the old textures from the game's cache.
+
+
+[h1] OPTIONS [/h1]
+After the normal installation, run the installer again to add any of these:
+[list]
+[*]Alternative Wires: a different wire style
+[*]Colourblind: orange and blue arrows on controlled bearings, instead of red and teal
+[*]NotConnectedBearing: a contour on bearings that are not connected
+[*]Small Bearing: smaller bearing markers
+[*]Smaller Dot: smaller connection points
+[/list]
+NotConnectedBearing is experimental: it replaces a generic texture that other things could use. We could not find anything broken by it, if you do please let us know!
+
+
+[h1] CUSTOM SIZES [/h1]
+customizer.py is a window with a live preview on a real game screenshot. It has sliders for the size of bearings, dots and icons, and for the thickness of the black bars, more wire arrows, and presets. The numbers can have another size, font and colour. You can save your own presets too.
+[list]
+[*]Install Python from python.org, then run: python -m pip install pillow
+[*]Open customizer.py, move the sliders and press Install
+[/list]
+The installer can also remove what the customizer installed.
+
+
+[h1] HOW TO UNINSTALL [/h1]
+Run the installer and choose r to restore your original files.
+You can also use "Verify integrity of game files" in Steam.
+
+
+[h1] AFTER A GAME UPDATE [/h1]
+Updates can put the original files back. Run the installer again to reinstall the mod.
+
+
+[h1] MANUAL INSTALLATION [/h1]
+[list]
+[*]Copy the Data folder into "...\Steam\steamapps\common\Scrap Mechanic" and replace the existing files
+[*]In "...\Steam\steamapps\common\Scrap Mechanic\Cache" delete the Textures and Mesh folders, otherwise you will see no changes
+[*]For an option, do the same with the Data folder inside "Alternative"
+[*]To uninstall, do the same with the Data folder inside "Backup"
+[/list]
+
+
+Do you like the mod? Remember to vote!
+[img]https://i.imgur.com/CGVIOUV.gif[/img]
+
+You don't like the mod? Let us know why and how we can improve it with a comment or a new discussion!
+
+Thanks for all the feedback and support.
+
+#wire #connection #ConnectionTool #bearing #texture #QualityOfLife #logic #controller
