@@ -38,10 +38,11 @@ ICONS = ("driverseat", "battery", "gas", "water", "chemical", "ammo")
 NUMBER_COLOURS = ("#ffffff", "#4da6ff", "#5ae65a", "#ffe03d", "#ff9426", "#c98aff", "#2ee6d6", "#ff9ad5", "#ff5252",
                   "#cfa878")
 
-# Sliders are percentages of the normal Better Wires look.
+# Sliders are percentages: sizes of the original game's, black bars of the normal Better Wires look.
+# Better Wires has smaller dots than the game, so its normal look is 67%.
 DEFAULTS = {
     "bearing_size": 100, "bearing_depth": 100, "bearing_bar": 100,
-    "dot_size": 100, "icon_size": 100, "dot_bar": 100,
+    "dot_percent": 67, "icon_size": 100, "dot_bar": 100,
     "wire_bar": 100, "number_size": 100, "number_bar": 100,
     "number_font": "Default", "number_colour": "#ffffff", "outline_colour": "#000000", "number_colours": False,
     **{f"number_{i}_colour": colour for i, colour in enumerate(NUMBER_COLOURS, 1)},  # used when number_colours is on
@@ -49,7 +50,7 @@ DEFAULTS = {
 }
 RANGES = {
     "bearing_size": (40, 150), "bearing_depth": (40, 200), "bearing_bar": (0, 250),
-    "dot_size": (40, 160), "icon_size": (40, 105), "dot_bar": (0, 300),
+    "dot_percent": (25, 105), "icon_size": (40, 105), "dot_bar": (0, 300),
     "wire_bar": (0, 400), "number_size": (40, 200), "number_bar": (0, 250),
 }
 
@@ -88,12 +89,12 @@ PIXELS = ("75557", "26227", "71747", "71717", "55711", "74717", "74757", "71111"
 # Each preset lists only what differs from the normal look.
 PRESETS = {name: {**DEFAULTS, **changes} for name, changes in {
     "Better Wires": {},
-    "Small": {"bearing_size": 66, "dot_size": 58, "icon_size": 75, "number_size": 75, "number_bar": 70},
+    "Small": {"bearing_size": 66, "dot_percent": 39, "icon_size": 75, "number_size": 75, "number_bar": 70},
     "Thin lines": {"bearing_bar": 50, "dot_bar": 50, "number_bar": 60, "wire_bar": 50, "wire_style": "Chevron"},
     "Bold": {"bearing_bar": 170, "dot_bar": 200, "number_size": 115, "number_bar": 150, "wire_bar": 200, "wire_style": "Triangle",
              "unconnected": True},
-    "Dense logic": {"dot_size": 70, "icon_size": 80, "number_size": 85, "wire_style": "Many chevrons"},
-    "High contrast": {"bearing_bar": 150, "dot_size": 110, "dot_bar": 180, "number_size": 130, "number_bar": 150, "wire_bar": 200,
+    "Dense logic": {"dot_percent": 47, "icon_size": 80, "number_size": 85, "wire_style": "Many chevrons"},
+    "High contrast": {"bearing_bar": 150, "dot_percent": 74, "dot_bar": 180, "number_size": 130, "number_bar": 150, "wire_bar": 200,
                       "wire_style": "Many triangles", "unconnected": True, "colourblind": True},
     "Colourblind": {"colourblind": True},
     "Colourful numbers": {"number_size": 115, "number_colours": True},
@@ -105,6 +106,9 @@ def valid_settings(data):
     """Complete settings from a saved file, ignoring anything unexpected."""
     out = dict(DEFAULTS)
     if isinstance(data, dict):
+        if type(data.get("dot_size")) is int:
+            # Up to version 1.1.1, 100% was the Better Wires dot.
+            data = {"dot_percent": round(data["dot_size"] * 79 / 118), **data}
         for key, default in DEFAULTS.items():
             value = data.get(key)
             if type(value) is not type(default) or value not in CHOICES.get(key, (value,)):
@@ -245,7 +249,7 @@ def bearing_texture(name, bar, depth, colourblind):
 
 @lru_cache(maxsize=256)
 def dot_texture(size, bar):
-    outer = 79 * size  # radius: twice the 128-pixel version
+    outer = 118 * size  # the radius of the original dot
     if bar == 0:
         return solid((255, 255, 255), disc(256, outer))
     out = solid((0, 0, 0), disc(256, outer))
@@ -379,7 +383,9 @@ def mod_file(rel, s):
             return wire_file(style)
         return wire_texture(style, pct["wire_bar"])
     if name == "motorpoint":
-        return rel if pct["dot_size"] == pct["dot_bar"] == 1 else dot_texture(pct["dot_size"], pct["dot_bar"])
+        if s["dot_percent"] == DEFAULTS["dot_percent"] and pct["dot_bar"] == 1:
+            return rel
+        return dot_texture(pct["dot_percent"], pct["dot_bar"])
     if name.startswith("t_cp_"):
         return rel if pct["icon_size"] == pct["dot_bar"] == 1 else icon_texture(name, pct["icon_size"], pct["dot_bar"])
     if name.startswith("j_"):
@@ -1093,19 +1099,19 @@ class App(tk.Tk):
         self.row += 1
 
         self.heading("Bearings")
-        self.slider("Size", "bearing_size", small=66)
+        self.slider("Size", "bearing_size")
         self.slider("Depth", "bearing_depth")
         self.slider("Black bar", "bearing_bar")
         self.check("Colourblind arrows (orange and blue)", "colourblind")
         self.check("Black bar on unconnected bearings", "unconnected")
 
         self.heading("Dots")
-        self.slider("Dot size", "dot_size", small=58)
+        self.slider("Dot size", "dot_percent")
         self.slider("Icon size", "icon_size")
         self.slider("Black bar", "dot_bar")
 
         self.heading("Numbers")
-        self.slider("Size", "number_size", small=75)
+        self.slider("Size", "number_size")
         self.slider("Outline", "number_bar")
         self.swatch(panel, "outline_colour", "Outline colour").grid(
             row=self.row - 1, column=3, sticky="nsew", padx=(8, 0), pady=3)
@@ -1193,16 +1199,18 @@ class App(tk.Tk):
         self.row += 1
         return box
 
-    def slider(self, text, key, small=None):
+    def slider(self, text, key):
         var = self.values[key]
         low, high = RANGES[key]
         ttk.Label(self.panel, text=text).grid(row=self.row, column=0, sticky="w", padx=(0, 10), pady=3)
         scale = ttk.Scale(self.panel, from_=low, to=high, length=190, value=var.get())
 
         def moved(value):
-            # Dragging snaps to 5%, but keep exact values set by the Small button.
-            if abs(float(value) - var.get()) >= 2.5:
-                var.set(round(float(value) / 5) * 5)
+            # Dragging snaps to 5% and to the normal value, but keep exact values set by a preset.
+            value = float(value)
+            if abs(value - var.get()) >= 2.5:
+                normal = DEFAULTS[key]
+                var.set(normal if abs(value - normal) < 2.5 else round(value / 5) * 5)
         scale.configure(command=moved)
         scale.grid(row=self.row, column=1, sticky="ew")
         label = ttk.Label(self.panel, width=5, anchor="e")
@@ -1213,9 +1221,6 @@ class App(tk.Tk):
             scale.set(var.get()) if abs(float(scale.get()) - var.get()) > 2.5 else None
         var.trace_add("write", show)
         show()
-        if small:
-            ttk.Button(self.panel, text="Small", style="Small.TButton", command=lambda: var.set(small)).grid(
-                row=self.row, column=3, padx=(8, 0))
         self.row += 1
 
     def check(self, text, key):
