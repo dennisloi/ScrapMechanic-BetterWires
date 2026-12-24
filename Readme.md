@@ -73,13 +73,13 @@ Edit the files in `src/`, then run `python3 build.py`. It creates `Release/`, th
 - `src/Data`: the main mod
 - `src/Alternative`: the options
 - `src/Backup`: the original game files
-- `src/customizer.py`: the customizer. `src/scene_*.jpg` are its preview pictures, `src/Fonts` its number fonts and their licences
+- `src/customizer.py`: the customizer. `src/scene_side.jpg` is its preview picture, `src/Fonts` its number fonts and their licences
 - `src/steam-description.txt`: the Workshop description
 - `src/mod-hashes.txt`: updated by the build, commit it when it changes
 
 New work goes on the `develop` branch. `main` has the released version.
 
-To publish a release, merge `develop` into `main` and push a tag that starts with `v`, such as `v1.1.0`. GitHub then builds and tests the programs and adds them to the Releases page. "Run workflow" on the Actions page does the same without publishing.
+To publish a release, merge `develop` into `main` and push a tag that starts with `v`, such as `v1.1.0`. GitHub then builds and tests the programs and adds them to the Releases page. Every push to `main` also builds them without publishing: download them from the run on the Actions page. "Run workflow" there does the same.
 
 `testpack/` has test textures with labels, borders and grids, to see exactly how the game places, colours and stretches each one. With the game closed, run `python3 testpack/testpack.py install`, and `restore` when you are done. Restore before using the customizer or the installers, or they will save the test textures as your originals.
 

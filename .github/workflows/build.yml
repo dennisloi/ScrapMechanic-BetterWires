@@ -1,9 +1,10 @@
 # Builds the customizer as a program for Windows and Linux.
-# A tag such as v1.1.0 also publishes them on the Releases page.
+# A push to main builds them, a tag such as v1.1.0 also publishes them on the Releases page.
 name: Build
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
