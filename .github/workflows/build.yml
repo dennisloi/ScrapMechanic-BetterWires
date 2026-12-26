@@ -62,9 +62,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          path: source
       - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
+      - run: cp source/smloader/BetterWires-SMLoader.zip . # the mod for SMLoader, built with smloader/build.sh
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

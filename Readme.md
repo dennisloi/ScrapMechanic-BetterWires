@@ -35,6 +35,15 @@ After the normal installation, run the installer again to add any of these:
 
 NotConnectedBearing is experimental: it replaces a generic texture that other things could use. We could not find anything broken by it, if you do please let us know!
 
+## Change it in the game (SMLoader)
+
+With the mod loader [SMLoader](https://github.com/CazymirTM/SMLoader), Better Wires has its own settings page in the pause menu (MODS), and changes show up right away. No game file is replaced.
+
+- Install SMLoader, then unpack `BetterWires-SMLoader.zip` from the [Releases page](https://github.com/dennisloi/ScrapMechanic-BetterWires/releases/latest) in the game folder
+- It needs game version 1.1.0 build 917. On another version it turns itself off
+- On Linux, SMLoader 1.6.2 does not start yet. It was not tested on Windows
+- More in [smloader/README.md](smloader/README.md)
+
 ## Custom sizes
 
 ![The customizer](images/customizer.jpg)
